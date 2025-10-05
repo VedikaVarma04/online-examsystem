@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Online Exam System</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(120deg, #74ABE2, #5563DE);
+    margin: 0;
+    padding: 0;
+    text-align: center;
+    color: #333;
+  }
+  .container {
+    background: #fff;
+    margin: 50px auto;
+    max-width: 600px;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  }
+  input, button {
+    padding: 10px;
+    margin: 10px;
+    border-radius: 5px;
+    border: 1px solid #999;
+  }
+  button {
+    background-color: #5563DE;
+    color: white;
+    cursor: pointer;
+  }
+  button:hover {
+    background-color: #4450bb;
+  }
+  .tabs button {
+    margin: 5px;
+    padding: 10px 20px;
+  }
+  .hidden { display: none; }
+  .question { text-align: left; margin: 10px 0; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Online Exam System</h1>
+
+  <!-- Login Section -->
+  <div id="loginPage">
+    <h2>Login</h2>
+    <input type="text" id="username" placeholder="Enter your name"><br>
+    <button onclick="login()">Start Exam</button>
+  </div>
+
+  <!-- Subjects Section -->
+  <div id="subjectPage" class="hidden">
+    <h2>Welcome, <span id="userDisplay"></span></h2>
+    <p>Select a subject to start your test:</p>
+    <div class="tabs">
+      <button onclick="loadQuiz('Math')">Math</button>
+      <button onclick="loadQuiz('Science')">Science</button>
+      <button onclick="loadQuiz('Computer')">Computer</button>
+    </div>
+  </div>
+
+  <!-- Quiz Section -->
+  <div id="quizPage" class="hidden">
+    <h2 id="subjectTitle"></h2>
+    <form id="quizForm"></form>
+    <button onclick="submitQuiz()">Submit Test</button>
+  </div>
+
+  <!-- Result Section -->
+  <div id="resultPage" class="hidden">
+    <h2>Result</h2>
+    <p id="scoreDisplay"></p>
+    <button onclick="backToSubjects()">Back to Subjects</button>
+  </div>
+</div>
+
+<script>
+// ==================== DATA =====================
+const questions = {
+  Math: [
+    { q: "2 + 3 = ?", options: ["4","5","6","7"], answer: "5" },
+    { q: "Square root of 49?", options: ["6","7","8","9"], answer: "7" },
+    { q: "10 × 2 = ?", options: ["20","10","30","12"], answer: "20" },
+    { q: "25 ÷ 5 = ?", options: ["10","5","6","4"], answer: "5" },
+    { q: "3² = ?", options: ["6","9","12","15"], answer: "9" },
+  ],
+  Science: [
+    { q: "Water chemical formula?", options: ["H2O","CO2","O2","NaCl"], answer: "H2O" },
+    { q: "Earth revolves around?", options: ["Moon","Sun","Mars","Venus"], answer: "Sun" },
+    { q: "Gas used by plants for photosynthesis?", options: ["Oxygen","Carbon Dioxide","Nitrogen","Hydrogen"], answer: "Carbon Dioxide" },
+    { q: "Human heart has how many chambers?", options: ["2","3","4","5"], answer: "4" },
+    { q: "Which planet is known as Red Planet?", options: ["Earth","Mars","Jupiter","Mercury"], answer: "Mars" },
+  ],
+  Computer: [
+    { q: "CPU stands for?", options: ["Central Process Unit","Central Processing Unit","Computer Personal Unit","Control Processing Unit"], answer: "Central Processing Unit" },
+    { q: "Which language runs in a web browser?", options: ["C","C++","Java","JavaScript"], answer: "JavaScript" },
+    { q: "HTML stands for?", options: ["HyperText Machine Language","HyperText Markup Language","HighText Machine Language","HyperTransfer Markup Language"], answer: "HyperText Markup Language" },
+    { q: "Storage device example?", options: ["Monitor","Keyboard","Hard Disk","Speaker"], answer: "Hard Disk" },
+    { q: "Full form of URL?", options: ["Uniform Resource Locator","Universal Resource Link","Uniform Reference Link","Universal Resource Locator"], answer: "Uniform Resource Locator" },
+  ]
+};
+
+// ==================== VARIABLES =====================
+let currentSubject = "";
+let username = "";
+
+// ==================== FUNCTIONS =====================
+function login() {
+  username = document.getElementById("username").value.trim();
+  if(username === "") {
+    alert("Please enter your name!");
+    return;
+  }
+  document.getElementById("loginPage").classList.add("hidden");
+  document.getElementById("subjectPage").classList.remove("hidden");
+  document.getElementById("userDisplay").innerText = username;
+}
+
+function loadQuiz(subject) {
+  currentSubject = subject;
+  document.getElementById("subjectPage").classList.add("hidden");
+  document.getElementById("quizPage").classList.remove("hidden");
+  document.getElementById("subjectTitle").innerText = `${subject} Test`;
+
+  const quizForm = document.getElementById("quizForm");
+  quizForm.innerHTML = "";
+  questions[subject].forEach((q, i) => {
+    let html = `<div class='question'><p>${i+1}. ${q.q}</p>`;
+    q.options.forEach(opt => {
+      html += `<label><input type="radio" name="q${i}" value="${opt}"> ${opt}</label><br>`;
+    });
+    html += "</div>";
+    quizForm.innerHTML += html;
+  });
+}
+
+function submitQuiz() {
+  let total = questions[currentSubject].length;
+  let score = 0;
+  questions[currentSubject].forEach((q, i) => {
+    const selected = document.querySelector(`input[name="q${i}"]:checked`);
+    if(selected && selected.value === q.answer) score++;
+  });
+  document.getElementById("quizPage").classList.add("hidden");
+  document.getElementById("resultPage").classList.remove("hidden");
+  document.getElementById("scoreDisplay").innerText = `${username}, your score in ${currentSubject} is ${score} / ${total}`;
+}
+
+function backToSubjects() {
+  document.getElementById("resultPage").classList.add("hidden");
+  document.getElementById("subjectPage").classList.remove("hidden");
+}
+</script>
+
+</body>
+</html>
